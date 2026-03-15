@@ -1,32 +1,32 @@
 [
   {
     "id": 1,
-    "name": "Mouse",
-    "price": 30,
-    "stock": 0
-  },
-  {
-    "id": 2,
-    "name": "Tastiera",
-    "price": 50,
-    "stock": 0
-  },
-  {
-    "id": 1773434138549,
-    "name": "Cuffie",
-    "price": 20,
-    "stock": 0
-  },
-  {
-    "id": 1773434823379,
-    "name": "Laptop",
-    "price": 900,
+    "name": "Computer",
+    "price": 500,
     "stock": 9
   },
   {
-    "id": 1773434856446,
-    "name": "Cuffie",
+    "id": 2,
+    "name": "Mouse",
     "price": 20,
+    "stock": 4
+  },
+  {
+    "id": 3,
+    "name": "Laptop",
+    "price": 900,
+    "stock": 1
+  },
+  {
+    "id": 4,
+    "name": "Laptop",
+    "price": 200,
     "stock": 0
+  },
+  {
+    "id": 5,
+    "name": "Telefono",
+    "price": 900,
+    "stock": 5
   }
 ]

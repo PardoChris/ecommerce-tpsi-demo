@@ -1,115 +1,146 @@
-import express from "express"
-import cors from "cors"
-import fs from "fs"
+const express = require("express")
+const cors = require("cors")
+const fs = require("fs")
+const path = require("path")
 
 const app = express()
 
 app.use(cors())
 app.use(express.json())
 
-const PORT = 3000
+const productsFile = path.join(__dirname, "data", "products.json")
+const userFile = path.join(__dirname, "data", "user.json")
 
-function getUsers() {
-    const data = fs.readFileSync("./data/users.json")
-    return JSON.parse(data)
+function read(file) {
+    return JSON.parse(fs.readFileSync(file))
 }
 
-function getProducts() {
-    const data = fs.readFileSync("./data/products.json")
-    return JSON.parse(data)
+function write(file, data) {
+    fs.writeFileSync(file, JSON.stringify(data, null, 2))
+}
+
+function error(res, message, code = 400) {
+    return res.status(code).json({ error: message })
 }
 
 
-function saveUsers(users) {
-    fs.writeFileSync("./data/users.json", JSON.stringify(users, null, 2))
-}
-
-function saveProducts(products) {
-    fs.writeFileSync("./data/products.json", JSON.stringify(products, null, 2))
-}
-
+// api
 app.get("/api/products", (req, res) => {
-
-    const products = getProducts()
-    res.json(products)
-
+    res.json(read(productsFile))
 })
-
 
 app.get("/api/user", (req, res) => {
-    const users = getUsers()
-    res.json(users[0])
-
+    res.json(read(userFile))
 })
+
 
 
 app.post("/api/buy", (req, res) => {
+    const { productId } = req.body
+    if (!productId)
+        return error(res, "ProductId mancante")
 
-    const productId = req.body.productId
+    const products = read(productsFile)
+    const user = read(userFile)
 
-    const users = getUsers()
-    const products = getProducts()
-
-    const user = users[0]
     const product = products.find(p => p.id === productId)
 
-    if (!product) {
-        return res.status(404).json({ error: "Prodotto non trovato" })
-    }
+    if (!product)
+        return error(res, "Prodotto non trovato", 404)
 
-    if (product.stock <= 0) {
-        return res.status(400).json({ error: "Prodotto esaurito" })
-    }
+    if (product.stock <= 0)
+        return error(res, "Prodotto esaurito")
 
-    if (user.credits < product.price) {
-        return res.status(400).json({ error: "Crediti insufficienti" })
-    }
+    if (user.credits < product.price)
+        return error(res, "Crediti insufficienti")
 
+    product.stock--
     user.credits -= product.price
-    product.stock -= 1
 
-    saveUsers(users)
-    saveProducts(products)
+    write(productsFile, products)
+    write(userFile, user)
 
-    res.json({ message: "Acquisto completato" })
-
+    res.json({
+        message: "Acquisto completato",
+        credits: user.credits
+    })
 })
 
+app.post("/api/admin/product", (req, res) => {
 
-app.post("/api/products", (req, res) => {
+    let { name, price, stock } = req.body
 
-    const products = getProducts()
+    if (!name || !price || !stock)
+        return error(res, "Campi mancanti")
 
+    price = parseInt(price)
+    stock = parseInt(stock)
+
+    if (price <= 0 || stock < 0)
+        return error(res, "Valori non validi")
+
+    const products = read(productsFile)
+
+    let newId = 1;
+
+    if (products.length > 0) {
+        const maxId = Math.max(...products.map(p => p.id))
+        newId = maxId + 1
+    }
     const newProduct = {
-        id: Date.now(),
-        name: req.body.name,
-        price: req.body.price,
-        stock: req.body.stock
+        id: newId,
+        name,
+        price,
+        stock
     }
 
     products.push(newProduct)
 
-    saveProducts(products)
+    write(productsFile, products)
 
     res.json(newProduct)
-
 })
 
+app.post("/api/admin/stock", (req, res) => {
 
-app.post("/api/credits", (req, res) => {
+    let { productId, stock } = req.body
 
-    const users = getUsers()
+    stock = parseInt(stock)
 
-    const amount = req.body.amount
+    const products = read(productsFile)
 
-    users[0].credits += amount
+    const product = products.find(p => p.id === productId)
 
-    saveUsers(users)
+    if (!product)
+        return error(res, "Prodotto non trovato")
 
-    res.json({ message: "Crediti aggiunti" })
+    product.stock = stock
 
+    write(productsFile, products)
+
+    res.json(product)
 })
+
+app.post("/api/admin/credits", (req, res) => {
+
+    let { amount } = req.body
+
+    amount = parseInt(amount)
+
+    if (amount <= 0)
+        return error(res, "Valore non valido")
+
+    const user = read(userFile)
+
+    user.credits += amount
+
+    write(userFile, user)
+
+    res.json(user)
+})
+
+const PORT = process.env.PORT || 3000
 
 app.listen(PORT, () => {
-    console.log("Server avviato su porta " + PORT)
+    console.log("Server avviato sulla porta " + PORT)
 })

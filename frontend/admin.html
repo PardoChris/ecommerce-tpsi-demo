@@ -1,7 +1,8 @@
 <!DOCTYPE html>
-<html>
+<html lang="it">
 
 <head>
+<meta charset="UTF-8">
 <title>Admin</title>
 <link rel="stylesheet" href="style.css">
 </head>
@@ -9,35 +10,31 @@
 <body>
 
 <nav>
-<h2>E-Commerce</h2>
-
-<div>
-<a href="user.html">User</a>
-<a href="admin.html">Admin</a>
-</div>
+<a href="index.html">Torna allo store</a>
 </nav>
 
-<div class="container">
-
-<h1>Vista Admin</h1>
+<h1>Pannello Admin</h1>
 
 <h2>Aggiungi prodotto</h2>
 
-<input id="name" placeholder="nome prodotto">
-<input id="price" placeholder="prezzo">
-<input id="stock" placeholder="stock">
+<input id="name" placeholder="Nome prodotto">
+<input id="price" placeholder="Prezzo">
+<input id="stock" placeholder="Stock">
 
-<button onclick="addProduct()">Aggiungi prodotto</button>
+<button onclick="addProduct()">Aggiungi</button>
 
-<h2>Aggiungi crediti</h2>
+<h2>Modifica stock</h2>
 
-<input id="amount" placeholder="crediti">
+<input id="productId" placeholder="ID prodotto">
+<input id="newStock" placeholder="Nuovo stock">
 
-<button onclick="addCredits()">Aggiungi crediti</button>
+<button onclick="updateStock()">Aggiorna</button>
 
-</div>
+<h2>Crediti utente</h2>
 
-<script src="script.js"></script>
+<button onclick="addCredits()">Aggiungi 100 crediti</button>
+
+<script src="app.js"></script>
 
 </body>
 </html>
