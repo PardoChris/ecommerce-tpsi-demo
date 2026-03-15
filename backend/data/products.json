@@ -1,0 +1,32 @@
+[
+  {
+    "id": 1,
+    "name": "Mouse",
+    "price": 30,
+    "stock": 0
+  },
+  {
+    "id": 2,
+    "name": "Tastiera",
+    "price": 50,
+    "stock": 0
+  },
+  {
+    "id": 1773434138549,
+    "name": "Cuffie",
+    "price": 20,
+    "stock": 0
+  },
+  {
+    "id": 1773434823379,
+    "name": "Laptop",
+    "price": 900,
+    "stock": 9
+  },
+  {
+    "id": 1773434856446,
+    "name": "Cuffie",
+    "price": 20,
+    "stock": 0
+  }
+]
